@@ -1,14 +1,113 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>ProductBuilder Jo</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+            background: #f5f6f8;
+            color: #1f2328;
+        }
+        /* responsive navigation bar */
+        nav {
+            background: #fff;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .nav-inner {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 0 20px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .logo { font-weight: 700; font-size: 18px; color: #1f2328; text-decoration: none; }
+        .menu { display: flex; gap: 8px; list-style: none; margin: 0; padding: 0; }
+        .menu a {
+            display: block;
+            padding: 10px 14px;
+            border-radius: 8px;
+            color: #374151;
+            text-decoration: none;
+            font-size: 15px;
+        }
+        .menu a:hover { background: #f3f4f6; }
+        .menu a.cta { background: #2563eb; color: #fff; }
+        .menu a.cta:hover { background: #1d4ed8; }
+        .toggle {
+            display: none;
+            background: none;
+            border: 0;
+            font-size: 24px;
+            width: 44px;
+            height: 44px;
+            cursor: pointer;
+        }
+        @media (max-width: 640px) {
+            .toggle { display: block; }
+            .menu {
+                display: none;
+                position: absolute;
+                top: 64px;
+                left: 0;
+                right: 0;
+                flex-direction: column;
+                background: #fff;
+                border-bottom: 1px solid #e5e7eb;
+                padding: 8px 12px 12px;
+            }
+            .menu.open { display: flex; }
+        }
+        main {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 96px 20px;
+            text-align: center;
+        }
+        h1 { font-size: 36px; margin: 0 0 12px; }
+        p { color: #6b7280; font-size: 17px; margin: 0 0 32px; }
+        .btn {
+            display: inline-block;
+            padding: 14px 28px;
+            border-radius: 8px;
+            background: #2563eb;
+            color: #fff;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .btn:hover { background: #1d4ed8; }
+    </style>
 </head>
 <body>
-    
+    <nav>
+        <div class="nav-inner">
+            <a class="logo" href="./">ProductBuilder Jo</a>
+            <button class="toggle" id="toggle" aria-label="메뉴 열기" aria-expanded="false">☰</button>
+            <ul class="menu" id="menu">
+                <li><a href="./">홈</a></li>
+                <li><a class="cta" href="partnership-form.html">제휴 문의</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main>
+        <h1>ProductBuilder Jo</h1>
+        <p>제휴·협업 제안을 기다립니다.</p>
+        <a class="btn" href="partnership-form.html">제휴 문의하기</a>
+    </main>
+
+    <script>
+        const toggle = document.getElementById("toggle");
+        const menu = document.getElementById("menu");
+        toggle.addEventListener("click", () => {
+            const open = menu.classList.toggle("open");
+            toggle.setAttribute("aria-expanded", open);
+        });
+    </script>
 </body>
 </html>
-
-<!-- create a responsive navigation bar -->
- 
