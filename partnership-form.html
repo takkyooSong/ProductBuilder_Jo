@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>제휴 문의</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      background: #f5f6f8;
+      color: #1f2328;
+      display: flex;
+      justify-content: center;
+      padding: 48px 16px;
+    }
+    .card {
+      width: 100%;
+      max-width: 560px;
+      background: #fff;
+      border-radius: 12px;
+      padding: 36px 32px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+    }
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    .desc { margin: 0 0 28px; color: #6b7280; font-size: 14px; line-height: 1.6; }
+    .field { margin-bottom: 18px; }
+    label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+    .req { color: #e5484d; margin-left: 2px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #d0d5dd;
+      border-radius: 8px;
+      font-size: 15px;
+      font-family: inherit;
+      background: #fff;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+    textarea { min-height: 140px; resize: vertical; }
+    .row { display: flex; gap: 12px; }
+    .row .field { flex: 1; }
+    .agree { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: #4b5563; margin: 8px 0 24px; }
+    .agree input { width: auto; margin-top: 2px; }
+    button {
+      width: 100%;
+      padding: 13px;
+      border: 0;
+      border-radius: 8px;
+      background: #2563eb;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: #1d4ed8; }
+    button:disabled { background: #93a8d8; cursor: not-allowed; }
+    .status { margin-top: 16px; font-size: 14px; text-align: center; }
+    .status.ok { color: #15803d; }
+    .status.err { color: #e5484d; }
+    .hp { position: absolute; left: -9999px; }
+    @media (max-width: 480px) { .row { flex-direction: column; gap: 0; } .card { padding: 28px 20px; } }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>제휴 문의</h1>
+    <p class="desc">제휴·협업 제안을 남겨주시면 검토 후 기재하신 이메일로 회신드리겠습니다.</p>
+
+    <form id="partner-form" action="https://formspree.io/f/mnpvzwjb" method="POST">
+      <input type="hidden" name="_subject" value="[제휴 문의] 새 문의가 접수되었습니다" />
+      <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off" />
+
+      <div class="row">
+        <div class="field">
+          <label for="company">회사명 / 단체명<span class="req">*</span></label>
+          <input id="company" name="회사명" type="text" required />
+        </div>
+        <div class="field">
+          <label for="name">담당자명<span class="req">*</span></label>
+          <input id="name" name="담당자명" type="text" required />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="email">이메일<span class="req">*</span></label>
+          <input id="email" name="email" type="email" required />
+        </div>
+        <div class="field">
+          <label for="phone">연락처</label>
+          <input id="phone" name="연락처" type="tel" placeholder="010-0000-0000" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="type">제휴 유형<span class="req">*</span></label>
+        <select id="type" name="제휴유형" required>
+          <option value="">선택해 주세요</option>
+          <option>사업 제휴</option>
+          <option>마케팅 / 광고</option>
+          <option>콘텐츠 협업</option>
+          <option>투자</option>
+          <option>기타</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="message">문의 내용<span class="req">*</span></label>
+        <textarea id="message" name="문의내용" required placeholder="제안 내용, 기대 효과, 일정 등을 자유롭게 적어주세요."></textarea>
+      </div>
+
+      <label class="agree">
+        <input type="checkbox" name="개인정보동의" value="동의" required />
+        <span>문의 응대를 위해 회사명, 담당자명, 이메일, 연락처를 수집·이용하는 데 동의합니다. (필수)</span>
+      </label>
+
+      <button type="submit" id="submit-btn">문의 보내기</button>
+      <p class="status" id="status" role="status"></p>
+    </form>
+  </div>
+
+  <script>
+    const form = document.getElementById("partner-form");
+    const btn = document.getElementById("submit-btn");
+    const statusEl = document.getElementById("status");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      btn.disabled = true;
+      btn.textContent = "전송 중...";
+      statusEl.className = "status";
+      statusEl.textContent = "";
+
+      try {
+        const res = await fetch(form.action, {
+          method: "POST",
+          body: new FormData(form),
+          headers: { Accept: "application/json" },
+        });
+        if (res.ok) {
+          form.reset();
+          statusEl.className = "status ok";
+          statusEl.textContent = "문의가 접수되었습니다. 빠르게 회신드리겠습니다. 감사합니다!";
+        } else {
+          const data = await res.json().catch(() => ({}));
+          const msg = data.errors ? data.errors.map((er) => er.message).join(", ") : "전송에 실패했습니다.";
+          throw new Error(msg);
+        }
+      } catch (err) {
+        statusEl.className = "status err";
+        statusEl.textContent = err.message + " 잠시 후 다시 시도해 주세요.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "문의 보내기";
+      }
+    });
+  </script>
+</body>
+</html>
